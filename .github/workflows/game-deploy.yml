@@ -25,7 +25,7 @@ on:
         description: "Pinned @freegamestore/cli version for the compliance gate. Bump deliberately."
         required: false
         type: string
-        default: "0.2.7"
+        default: "0.2.8"
       node_version:
         description: "Node.js major version"
         required: false
@@ -48,7 +48,7 @@ jobs:
           NODE_VERSION: ${{ inputs.node_version }}
         run: |
           if ! [[ "$CLI_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::compliance_cli_version must be a semver like 0.2.7"; exit 1
+            echo "::error::compliance_cli_version must be a semver like 0.2.8"; exit 1
           fi
           if ! [[ "$NODE_VERSION" =~ ^[0-9]{1,2}(\.[0-9]+){0,2}$ ]]; then
             echo "::error::node_version must be a Node version like 22 or 22.4.1"; exit 1

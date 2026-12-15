@@ -21,6 +21,15 @@ PY
 # 2. No CLOUDFLARE_API_TOKEN anywhere in the workflows.
 if grep -rq CLOUDFLARE_API_TOKEN .github/workflows; then bad "CLOUDFLARE_API_TOKEN still declared"; else ok "no CLOUDFLARE_API_TOKEN"; fi
 
+# 2b. Default compliance CLI pin is at least 0.2.8 (compliance 0.11.1, platform#415 fix; issue #4).
+python -I - "$WF" <<'PY' && ok "compliance_cli_version default >= 0.2.8" || bad "compliance_cli_version default is older than 0.2.8"
+import sys, yaml
+wf = yaml.safe_load(open(sys.argv[1]))
+d = wf[True]["workflow_call"]["inputs"]["compliance_cli_version"]["default"]
+v = tuple(int(x) for x in d.split("-")[0].split("."))
+sys.exit(0 if v >= (0, 2, 8) else 1)
+PY
+
 # 3. Extract the validation step and exercise it.
 python -I - "$WF" > /tmp/validate-inputs.sh <<'PY' || bad "validation step missing"
 import sys, yaml
