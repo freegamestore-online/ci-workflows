@@ -19,6 +19,11 @@ Reference workflows from this repo in your game repo's `.github/workflows/` file
 uses: freegamestore-online/ci-workflows/.github/workflows/game-deploy.yml@<commit-sha>
 ```
 
+Tagged releases (`v1`, `v1.0.0`, ...) are published so callers can pin a
+release; a commit SHA remains the strictest pin. Caller inputs
+(`compliance_cli_version`, `node_version`) are validated before use. Run the
+tests with `bash tests/test-workflow.sh`.
+
 ## Maintenance
 
 These workflows are maintained centrally to ensure consistency across all games in the fleet.
