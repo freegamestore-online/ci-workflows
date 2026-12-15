@@ -21,6 +21,18 @@ PY
 # 2. No CLOUDFLARE_API_TOKEN anywhere in the workflows.
 if grep -rq CLOUDFLARE_API_TOKEN .github/workflows; then bad "CLOUDFLARE_API_TOKEN still declared"; else ok "no CLOUDFLARE_API_TOKEN"; fi
 
+# 2a. The keyless workflow declares no workflow_call secrets, and no workflow or doc
+#     tells callers to use `secrets: inherit` (issue #7).
+python -I - "$WF" <<'PY' && ok "no workflow_call secrets declared" || bad "workflow_call declares secrets"
+import sys, yaml
+wf = yaml.safe_load(open(sys.argv[1]))
+sys.exit(1 if wf[True]["workflow_call"].get("secrets") else 0)
+PY
+if grep -rqE 'secrets:[[:space:]]*inherit' .github README.md; then bad "secrets: inherit still present"; else ok "no secrets: inherit"; fi
+for f in .github/workflows/*.yml; do
+  if grep -qE 'R2_(ACCESS_KEY_ID|SECRET_ACCESS_KEY|ACCOUNT_ID)' "$f"; then bad "$f references R2 secrets"; fi
+done
+
 # 2b. Default compliance CLI pin is at least 0.2.8 (compliance 0.11.1, platform#415 fix; issue #4).
 python -I - "$WF" <<'PY' && ok "compliance_cli_version default >= 0.2.8" || bad "compliance_cli_version default is older than 0.2.8"
 import sys, yaml
